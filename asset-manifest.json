@@ -1,0 +1,13 @@
+{
+  "files": {
+    "main.css": "/simple_note/static/css/main.32f0f1c1.css",
+    "main.js": "/simple_note/static/js/main.429c6fb3.js",
+    "index.html": "/simple_note/index.html",
+    "main.32f0f1c1.css.map": "/simple_note/static/css/main.32f0f1c1.css.map",
+    "main.429c6fb3.js.map": "/simple_note/static/js/main.429c6fb3.js.map"
+  },
+  "entrypoints": [
+    "static/css/main.32f0f1c1.css",
+    "static/js/main.429c6fb3.js"
+  ]
+}
