@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import useFetch from "../hooks/useFetch";
+import useLocalStorageData from "../hooks/useLocalStorageData";
 import "../styles/Write.css";
 
 function Write() {
@@ -11,14 +11,11 @@ function Write() {
   /* 수정 모드 */
   const { id } = useParams();
   const navigate = useNavigate();
-
-  /* fetch 변수 */
-  const numbers = useFetch(`http://localhost:3001/numbers`);
-  const lastNumber = numbers.length;
-
-  /* 작성, 수정별 POST 내용 구분 */
   const [isModify, setIsModify] = useState(false);
-  const [postData, setPostData] = useState(null);
+
+  /* posts, numbers 로컬스토리지 관리 */
+  const [posts, setPosts] = useLocalStorageData("posts");
+  const [numbers, setNumbers] = useLocalStorageData("numbers");
 
   /* 고유 코드 생성 */
   function createUniqueCode() {
@@ -45,16 +42,14 @@ function Write() {
   /* 수정 모드 글 데이터 불러오기 */
   useEffect(() => {
     if (id) {
-      setIsModify(true);
-      fetch(`http://localhost:3001/posts/${id}`)
-        .then((res) => res.json())
-        .then((data) => {
-          setPostData(data);
-          if (title.current) title.current.value = data.title;
-          if (content.current) content.current.value = data.content;
-        });
+      const targetPost = posts.find((p) => p.id === id);
+      if (targetPost) {
+        setIsModify(true);
+        if (title.current) title.current.value = targetPost.title;
+        if (content.current) content.current.value = targetPost.content;
+      }
     }
-  }, [id]);
+  }, [id, posts]);
 
   /* 글 등록/수정 함수 */
   function submitPost(e) {
@@ -68,48 +63,31 @@ function Write() {
     };
 
     if (isModify) {
-      fetch(`http://localhost:3001/posts/${id}`, {
-        method: "PUT",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          ...postData,
-          ...newPost,
-        }),
-      }).then((res) => {
-        if (res.ok) {
-          alert("글 수정 완료");
-          navigate(`/view/${id}`);
-        }
-      });
+      // 수정 모드
+      const updatedPosts = posts.map((post) =>
+        post.id === id ? { ...post, ...newPost, id } : post
+      );
+      setPosts(updatedPosts);
+      alert("글 수정 완료");
+      navigate(`/view/${id}`);
     } else {
-      fetch(`http://localhost:3001/posts`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          id: String(lastNumber + 1),
-          code: createUniqueCode(),
-          ...newPost,
-        }),
-      }).then((res) => {
-        if (res.ok) {
-          alert("글 등록 완료");
-          navigate(`/view/${lastNumber + 1}`);
-        }
-      });
-      // 작성된 글 개수 기록 (글 삭제 시 url 겹침 방지)
-      fetch(`http://localhost:3001/numbers`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          number: lastNumber + 1,
-        }),
-      }).then((res) => res.json());
+      // 새 글 등록
+      const newId = String((numbers.at(-1)?.number || 0) + 1);
+
+      const postToSave = {
+        id: newId,
+        code: createUniqueCode(),
+        ...newPost,
+      };
+
+      setPosts([...posts, postToSave]);
+      setNumbers([
+        ...numbers,
+        { id: createUniqueCode().slice(0, 4), number: parseInt(newId, 10) },
+      ]);
+
+      alert("글 등록 완료");
+      navigate(`/view/${newId}`);
     }
   }
 

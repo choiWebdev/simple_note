@@ -2,4 +2,10 @@
   margin-top: 1rem;
 }
 
-.ipt_ta {height: calc(80vh - 26rem);}
+.ipt_ta {
+  height: calc(80vh - 28rem); min-height: 30rem; font-size: 1.6rem;
+}
+
+.ipt_txt {
+  font-size: 2rem;
+}

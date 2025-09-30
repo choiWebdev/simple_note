@@ -1,27 +1,36 @@
 import { Link, useNavigate, useParams } from "react-router-dom";
-import useFetch from "../hooks/useFetch";
+import { useEffect, useState } from "react";
+import ErrorPage from "./ErrorPage";
 import "../styles/View.css";
 
 function View() {
   const { id } = useParams();
-  const post = useFetch(`http://localhost:3001/posts/${id}`);
+  const [post, setPost] = useState(null);
   const navigator = useNavigate();
 
+  // 게시글 불러오기
+  useEffect(() => {
+    const savedPosts = JSON.parse(localStorage.getItem("posts")) || [];
+    const foundPost = savedPosts.find((p) => String(p.id) === String(id));
+    if (foundPost) {
+      setPost(foundPost);
+    }
+  }, [id]);
+
+  // 게시글 삭제
   function deletePost() {
     if (window.confirm("삭제 하시겠습니까?")) {
-      fetch(`http://localhost:3001/posts/${id}`, {
-        method: "DELETE",
-      })
-        .then((res) => {
-          if (res.ok) {
-            alert("글 삭제 완료");
-            navigator("/");
-          }
-        })
-        .catch((error) => {
-          alert("Error!");
-        });
+      const savedPosts = JSON.parse(localStorage.getItem("posts")) || [];
+      const updatedPosts = savedPosts.filter((p) => String(p.id) !== String(id));
+      localStorage.setItem("posts", JSON.stringify(updatedPosts));
+
+      alert("글 삭제 완료");
+      navigator("/");
     }
+  }
+
+  if (!post) {
+    return <ErrorPage />;
   }
 
   return (

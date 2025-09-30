@@ -1,11 +1,16 @@
-import { useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
+import "../styles/ErrorPage.css";
 
 function ErrorPage() {
-  const goToMain = useNavigate();
-  alert("잘못된 접근입니다.");
-  return goToMain("/");
-
-  // 미완성
+  return (
+    <div class="error_page">
+      <p>
+        😢<br />
+        글이 존재하지 않거나, 잘못된 접근입니다.
+      </p>
+      <Link to="/" className="btn_style">돌아가기</Link>
+    </div>
+  )
 }
 
 export default ErrorPage;
